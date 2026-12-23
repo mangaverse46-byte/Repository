@@ -16,10 +16,10 @@ TIMEOUT = 25
 MAX_RESPONSE_BYTES = 20 * 1024 * 1024
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
 MAX_REDIRECTS = 5
-RATE_LIMIT = 30  # requests per client IP per minute
+RATE_LIMIT = 600  # requests per client IP per minute; supports image batches from manga engines
 rate_hits = defaultdict(deque)
 rate_lock = threading.Lock()
-request_slots = threading.BoundedSemaphore(10)
+request_slots = threading.BoundedSemaphore(30)
 
 BLOCKED_HEADERS = {
     "host", "content-length", "connection", "transfer-encoding",
