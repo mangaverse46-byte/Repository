@@ -157,7 +157,7 @@ def latest(page):
     # Each entry contains a manga link followed by its recent chapter links.
     heading = next((
         h for h in parsed.find_all(re.compile(r"^h[1-6]$"))
-        if re.sub(r"[\\sـ]", "", txt(h)).replace("أ", "ا").replace("إ", "ا")
+        if re.sub(r"\s+|ـ", "", txt(h)).replace("أ", "ا").replace("إ", "ا")
         == "اخرالفصول"
     ), None)
     if not heading:
