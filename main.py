@@ -152,18 +152,36 @@ def search(q, page):
 def latest(page):
     doc, final = html(BASE + ("/?page=" + str(page) if page > 1 else "/"))
     parsed = soup(doc)
-    heading = next((h for h in parsed.find_all(re.compile(r"^h[1-6]$"))
-                    if re.fullmatch(r"(?:آخر|اخر)\s*الفصول", txt(h))), None)
+
+    # FareeqX homepage has a dedicated section titled "اخر الفصول".
+    # Each entry contains a manga link followed by its recent chapter links.
+    heading = next((
+        h for h in parsed.find_all(re.compile(r"^h[1-6]$"))
+        if re.sub(r"[\\sـ]", "", txt(h)).replace("أ", "ا").replace("إ", "ا")
+        == "اخرالفصول"
+    ), None)
     if not heading:
         raise HTTPException(502, "Latest chapters section was not found on FareeqX")
+
+    # Walk upward from the exact heading and select the smallest ancestor
+    # that contains the manga cards from this section (not the whole homepage).
+    best = []
     container = heading
-    for _ in range(4):
+    for _ in range(10):
         if not container.parent:
             break
         container = container.parent
-        if container.name in ("section", "main"):
+        items = [x for x in parse_series(container, final) if x["latest_chapter"]]
+        if len(items) > len(best):
+            best = items
+        if len(items) >= 2:
+            return items[:50]
+        if container.name in ("main", "body", "html"):
             break
-    return [x for x in parse_series(container, final) if x["latest_chapter"]][:50]
+
+    if best:
+        return best[:50]
+    raise HTTPException(502, "No manga entries found inside FareeqX latest chapters section")
 
 def details(raw):
     manga = safe_url(raw)
