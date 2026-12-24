@@ -1,1 +1,26 @@
-# Public Cloudscraper API\n\nA public HTTP fetch service powered by cloudscraper. It supports GET and POST upstream requests and returns the upstream response body directly (HTML, JSON, images, etc.).\n\n## Deploy\n1. Push this repository to GitHub.\n2. Create a Railway project from this repository.\n3. Railway detects `railway.json` and starts the FastAPI service.\n\n## Endpoints\n- `GET /health` — health check.\n- `GET /fetch?url=https%3A%2F%2Fexample.com` — fetch a URL with GET.\n- `POST /fetch` — JSON body: `{"url":"https://example.com","method":"POST","headers":{"Referer":"https://example.com"},"data":"key=value"}`.\n\nOnly HTTP/HTTPS on ports 80/443 is allowed. Local/private/reserved IP targets are blocked. Redirect targets are revalidated. Limits: 30 requests per client IP per minute, 10 concurrent upstream requests, 25-second timeout, 2 MB request body, and 20 MB response. This is unauthenticated; put an API gateway or authentication in front if you need controlled access. Cloudscraper does not guarantee bypassing every anti-bot or Cloudflare configuration.\n
+# FareeqX Python API
+
+Standalone FareeqX scraper for Railway, powered by Python, cloudscraper, FastAPI and BeautifulSoup.
+
+## Features
+- Search manga: `/api/fareeqx/search?q=solo%20leveling&page=1`
+- Latest manga: `/api/fareeqx/latest?page=1`
+- Manga details and chapter pagination: `/api/fareeqx/details?url=FULL_MANGA_URL`
+- Original chapter image URLs in page order: `/api/fareeqx/pages?url=FULL_CHAPTER_URL`
+- Unified endpoint: `/api/fareeqx?action=search&q=...` (also `latest`, `details`, `pages`)
+- No image processing, proxying, database, or image storage.
+
+## Railway
+Deploy this repository from `main`, generate a public domain, and set `API_TOKEN` to a long random secret. The app binds to Railway's injected `PORT`, uses one worker for low memory usage, and exposes `/health` as its healthcheck.
+
+All `/api/*` routes accept `Authorization: Bearer YOUR_API_TOKEN`. If `API_TOKEN` is unset, authentication is disabled; set it before making the service public.
+
+## Connect the TypeScript engine
+Set `FAREEQX_API_URL` to the Railway public base URL (no trailing slash) and `FAREEQX_API_TOKEN` to the same secret. The existing TypeScript source adapter must call these endpoints and map the JSON response to its current adapter contract.
+
+## Local run
+`python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt`
+
+`API_TOKEN=local-secret uvicorn main:app --host 0.0.0.0 --port 8000`
+
+Interactive API docs: `/docs`.
